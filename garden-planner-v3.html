@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garden Planner — West Michigan</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-0:#0a0b0d; --bg-1:#111316; --bg-2:#181b1f; --bg-3:#1f2328; --bg-4:#252a30; --bg-hover:#2c3138;
+  --border-0:rgba(255,255,255,0.05); --border-1:rgba(255,255,255,0.09); --border-2:rgba(255,255,255,0.15);
+  --text-1:#f1f3f5; --text-2:#9ca3af; --text-3:#5c6370;
+  --green:#4ade80; --green-dim:rgba(74,222,128,0.12); --green-glow:rgba(74,222,128,0.22);
+  --amber:#fbbf24; --amber-dim:rgba(251,191,36,0.13);
+  --red:#f87171; --red-dim:rgba(248,113,113,0.13); --red-border:rgba(248,113,113,0.28);
+  --blue:#60a5fa; --blue-dim:rgba(96,165,250,0.13);
+  --purple:#a78bfa; --purple-dim:rgba(167,139,250,0.13);
+  --orange:#fb923c;
+  --r:8px; --r-lg:12px; --r-pill:999px;
+  --shadow:0 2px 8px rgba(0,0,0,0.5); --shadow-lg:0 8px 32px rgba(0,0,0,0.7);
+  --font:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
+  --cell:56px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:var(--font);background:var(--bg-0);color:var(--text-1);height:100vh;overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg-4);border-radius:99px}
+
+/* HEADER */
+header{height:52px;background:var(--bg-1);border-bottom:1px solid var(--border-1);display:flex;align-items:center;padding:0 14px;gap:8px;flex-shrink:0;z-index:200}
+.logo{display:flex;align-items:center;gap:8px;margin-right:6px}
+.logo-mark{width:28px;height:28px;background:var(--green);border-radius:7px;display:grid;place-items:center;font-size:15px;flex-shrink:0;box-shadow:0 0 18px var(--green-glow)}
+.logo-text{font-size:13px;font-weight:600;letter-spacing:-0.02em}
+.logo-sub{font-size:10.5px;color:var(--text-3)}
+.h-sep{width:1px;height:20px;background:var(--border-1);flex-shrink:0}
+.h-space{flex:1}
+.zone-badge{font-size:10.5px;font-family:var(--mono);color:var(--green);background:var(--green-dim);border:1px solid rgba(74,222,128,0.22);padding:3px 9px;border-radius:var(--r-pill);flex-shrink:0}
+.hbtn{height:28px;padding:0 11px;border-radius:var(--r);border:1px solid var(--border-2);background:var(--bg-3);color:var(--text-2);font-size:11.5px;font-family:var(--font);font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.hbtn:hover{background:var(--bg-hover);color:var(--text-1)}
+.hbtn.primary{background:var(--green);border-color:var(--green);color:#0a0b0d;font-weight:600}
+.hbtn.primary:hover{background:#22c55e}
+.hbtn.active{background:var(--green-dim);border-color:rgba(74,222,128,0.35);color:var(--green)}
+
+/* LAYOUT */
+.app{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:252px;background:var(--bg-1);border-right:1px solid var(--border-0);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;z-index:100}
+.sb-head{padding:10px 10px 6px;border-bottom:1px solid var(--border-0);flex-shrink:0}
+.sb-title{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
+.sb-search{width:100%;padding:6px 9px;background:var(--bg-3);border:1px solid var(--border-1);border-radius:var(--r);font-size:12px;font-family:var(--font);color:var(--text-1);outline:none;transition:border-color .15s}
+.sb-search:focus{border-color:rgba(74,222,128,0.4)}
+.sb-search::placeholder{color:var(--text-3)}
+.cat-filters{display:flex;gap:3px;flex-wrap:wrap;margin-top:7px}
+.cat-btn{padding:2px 8px;border-radius:var(--r-pill);border:1px solid var(--border-1);background:transparent;font-size:10.5px;font-family:var(--font);color:var(--text-3);cursor:pointer;transition:all .12s}
+.cat-btn:hover{color:var(--text-2);border-color:var(--border-2)}
+.cat-btn.active{background:var(--green-dim);border-color:rgba(74,222,128,0.3);color:var(--green)}
+.sb-list{flex:1;overflow-y:auto;padding:6px 7px 16px}
+.cat-label{font-size:9.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;padding:10px 4px 4px}
+.plant-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:var(--r);cursor:grab;transition:all .12s;border:1px solid transparent;margin-bottom:2px;position:relative;user-select:none}
+.plant-item:hover{background:var(--bg-3);border-color:var(--border-1)}
+.plant-item:active{cursor:grabbing;opacity:.7}
+.plant-item.hidden{display:none}
+.p-emoji{font-size:18px;width:30px;height:30px;display:grid;place-items:center;background:var(--bg-3);border-radius:6px;flex-shrink:0;border:1px solid var(--border-1)}
+.p-meta{flex:1;min-width:0}
+.p-meta strong{display:block;font-size:12px;font-weight:500;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-meta span{font-size:10px;color:var(--text-3)}
+.p-cat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* palette tooltip */
+.ptip{position:fixed;z-index:9999;pointer-events:none;background:var(--bg-3);border:1px solid var(--border-2);border-radius:var(--r-lg);padding:10px 12px;font-size:11px;min-width:170px;max-width:210px;box-shadow:var(--shadow-lg);line-height:1.55;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
+.plant-item:hover .ptip{opacity:1;visibility:visible}
+.ptip-name{font-weight:600;color:var(--text-1);font-size:12.5px;margin-bottom:5px}
+.ptip-good{color:var(--green);font-size:11px}
+.ptip-bad{color:var(--red);font-size:11px}
+.ptip-row{margin-top:3px;display:flex;gap:4px}
+.ptip-lbl{color:var(--text-3);font-size:10px;min-width:34px;flex-shrink:0;padding-top:1px}
+
+/* WORKSPACE */
+.workspace{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* TOOLBAR */
+.toolbar{height:44px;background:var(--bg-1);border-bottom:1px solid var(--border-0);display:flex;align-items:center;padding:0 10px;gap:5px;flex-shrink:0;z-index:100}
+.tbtn{height:28px;padding:0 11px;border-radius:var(--r);border:1px solid var(--border-1);background:var(--bg-3);color:var(--text-2);font-size:11.5px;font-family:var(--font);font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .12s;white-space:nowrap}
+.tbtn:hover{background:var(--bg-hover);color:var(--text-1)}
+.tbtn.active{background:var(--green-dim);border-color:rgba(74,222,128,0.35);color:var(--green)}
+.tbtn.warn:hover{background:var(--red-dim);color:var(--red);border-color:var(--red-border)}
+.tb-sep{width:1px;height:16px;background:var(--border-1);margin:0 2px;flex-shrink:0}
+.tb-space{flex:1}
+.zoom-num{font-family:var(--mono);font-size:10.5px;color:var(--text-3);min-width:34px;text-align:center}
+.tb-hint{font-size:10.5px;color:var(--text-3);white-space:nowrap}
+.plant-count{font-family:var(--mono);font-size:10.5px;color:var(--text-3)}
+
+/* CANVAS */
+.canvas-outer{flex:1;position:relative;overflow:hidden;background:var(--bg-0)}
+/* dot grid bg */
+.canvas-outer::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.07) 1px,transparent 1px);background-size:var(--cell) var(--cell);pointer-events:none;z-index:0}
+#canvas{position:absolute;top:0;left:0;transform-origin:0 0;cursor:default;z-index:1}
+#canvas.tool-pan{cursor:grab}
+#canvas.tool-pan.panning{cursor:grabbing}
+#canvas.tool-bed{cursor:crosshair}
+
+/* grid cells */
+.grid-cell{position:absolute;width:var(--cell);height:var(--cell);border:1px solid var(--border-0);border-radius:4px;transition:background .1s,border-color .1s;box-sizing:border-box}
+.grid-cell:hover{background:rgba(255,255,255,0.03);border-color:var(--border-1)}
+.grid-cell.drop-target{background:rgba(74,222,128,0.14)!important;border-color:rgba(74,222,128,0.45)!important}
+.grid-cell.companion-good{background:rgba(74,222,128,0.07);border-color:rgba(74,222,128,0.2)}
+.grid-cell.companion-warn{background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.3);animation:warn-pulse 2s ease-in-out infinite}
+.grid-cell.companion-suggest{background:rgba(251,191,36,0.06);border-color:rgba(251,191,36,0.2)}
+@keyframes warn-pulse{0%,100%{background:rgba(248,113,113,0.10)}50%{background:rgba(248,113,113,0.20)}}
+
+/* placed plant chip */
+.placed-chip{position:absolute;width:calc(var(--cell) - 4px);height:calc(var(--cell) - 4px);top:2px;left:2px;display:grid;place-items:center;font-size:22px;border-radius:5px;cursor:grab;z-index:20;transition:transform .12s,box-shadow .12s;user-select:none}
+.placed-chip:hover{transform:scale(1.12);z-index:30}
+.placed-chip:active{cursor:grabbing}
+.placed-chip.conflicted{box-shadow:0 0 0 2px var(--red),0 0 10px rgba(248,113,113,.3);animation:chip-warn 2s ease-in-out infinite}
+@keyframes chip-warn{0%,100%{box-shadow:0 0 0 2px var(--red)}50%{box-shadow:0 0 0 3px var(--red),0 0 14px rgba(248,113,113,.4)}}
+.chip-tooltip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--bg-3);border:1px solid var(--border-2);color:var(--text-1);font-size:10.5px;font-family:var(--font);padding:3px 8px;border-radius:5px;white-space:nowrap;pointer-events:none;z-index:100;opacity:0;transition:opacity .15s;box-shadow:var(--shadow)}
+.placed-chip:hover .chip-tooltip{opacity:1}
+.chip-remove{position:absolute;top:-5px;right:-5px;width:15px;height:15px;background:var(--red);border:none;border-radius:50%;color:#fff;font-size:9px;cursor:pointer;display:none;place-items:center;z-index:50;padding:0;font-family:var(--font);line-height:1}
+.placed-chip:hover .chip-remove{display:grid}
+
+/* RAISED BEDS */
+.raised-bed{position:absolute;border:2px solid rgba(251,191,36,0.7);border-radius:6px;background:rgba(251,191,36,0.05);cursor:move;z-index:10;box-sizing:border-box;transition:border-color .15s,background .15s}
+.raised-bed:hover{border-color:var(--amber);background:rgba(251,191,36,0.08)}
+.raised-bed.selected{border-color:var(--amber);border-width:2px;box-shadow:0 0 0 1px rgba(251,191,36,0.3),0 0 18px rgba(251,191,36,0.15)}
+.bed-label{position:absolute;top:-20px;left:0;background:rgba(251,191,36,0.85);color:#0a0b0d;font-size:10px;font-weight:700;font-family:var(--font);padding:1px 7px;border-radius:4px 4px 4px 0;white-space:nowrap;cursor:pointer;user-select:none}
+.bed-handle{position:absolute;width:10px;height:10px;background:var(--amber);border:2px solid var(--bg-0);border-radius:2px;z-index:12}
+.bed-handle.nw{top:-5px;left:-5px;cursor:nw-resize}
+.bed-handle.ne{top:-5px;right:-5px;cursor:ne-resize}
+.bed-handle.sw{bottom:-5px;left:-5px;cursor:sw-resize}
+.bed-handle.se{bottom:-5px;right:-5px;cursor:se-resize}
+/* drawing rect */
+.draw-rect{position:absolute;border:2px dashed rgba(251,191,36,0.8);background:rgba(251,191,36,0.05);pointer-events:none;z-index:40;border-radius:4px}
+
+/* COORD DISPLAY */
+#coord{position:absolute;bottom:14px;right:14px;font-family:var(--mono);font-size:10px;color:var(--text-3);background:var(--bg-2);border:1px solid var(--border-1);padding:3px 9px;border-radius:var(--r-pill);pointer-events:none;z-index:50}
+
+/* LEGEND */
+.canvas-legend{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:var(--bg-2);border:1px solid var(--border-1);border-radius:var(--r-pill);padding:5px 14px;display:flex;align-items:center;gap:12px;font-size:10.5px;color:var(--text-2);pointer-events:none;z-index:50;box-shadow:var(--shadow);white-space:nowrap}
+.leg-item{display:flex;align-items:center;gap:4px}
+.leg-dot{width:9px;height:9px;border-radius:2px}
+
+/* TIPS PANEL */
+#tips-panel{position:absolute;top:12px;right:12px;width:240px;background:var(--bg-2);border:1px solid var(--border-1);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);overflow:hidden;z-index:60;transition:all .2s}
+.tips-hd{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;cursor:pointer;border-bottom:1px solid var(--border-0)}
+.tips-hd-l{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text-1)}
+.tips-icon{width:18px;height:18px;background:var(--green-dim);border:1px solid rgba(74,222,128,0.25);color:var(--green);border-radius:4px;display:grid;place-items:center;font-size:11px}
+.tips-toggle{background:none;border:none;cursor:pointer;color:var(--text-3);font-size:11px;transition:transform .2s;line-height:1}
+#tips-panel.minimized .tips-toggle{transform:rotate(180deg)}
+#tips-panel.minimized #tips-body{display:none}
+#tips-body{padding:7px 11px 9px;max-height:220px;overflow-y:auto}
+.tip-row{font-size:11px;color:var(--text-2);line-height:1.55;padding:4px 0;border-bottom:1px solid var(--border-0);display:flex;gap:5px;align-items:flex-start}
+.tip-row:last-child{border-bottom:none}
+.tip-row.tgood{color:var(--green)}
+.tip-row.twarn{color:var(--red)}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--bg-2);border:1px solid var(--border-2);border-radius:var(--r-lg);width:100%;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:minIn .2s ease}
+@keyframes minIn{from{opacity:0;transform:scale(.96) translateY(12px)}to{opacity:1;transform:none}}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px solid var(--border-1);position:sticky;top:0;background:var(--bg-2);z-index:2}
+.modal-hd h2{font-size:16px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+.modal-close{width:26px;height:26px;border-radius:6px;background:var(--bg-3);border:1px solid var(--border-1);color:var(--text-2);font-size:14px;cursor:pointer;display:grid;place-items:center;transition:all .12s}
+.modal-close:hover{background:var(--red-dim);color:var(--red);border-color:var(--red-border)}
+.modal-body{padding:18px 20px 22px}
+
+/* timeline */
+.tl-section{background:var(--bg-3);border:1px solid var(--border-1);border-radius:var(--r-lg);margin-bottom:16px;overflow:hidden}
+.tl-hd{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border-0)}
+.tl-name{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px}
+.tl-icon{font-size:20px;width:34px;height:34px;background:var(--bg-4);border-radius:7px;display:grid;place-items:center;border:1px solid var(--border-1)}
+.tl-sub{font-size:10.5px;color:var(--text-3);font-weight:400;font-style:italic}
+.gbtn{padding:3px 10px;border-radius:var(--r);border:1px solid var(--border-2);background:var(--bg-4);color:var(--text-2);font-size:11px;font-family:var(--font);font-weight:500;cursor:pointer;transition:all .12s}
+.gbtn:hover{background:var(--blue-dim);color:var(--blue);border-color:rgba(96,165,250,.3)}
+.tl-body{padding:12px 14px}
+.tl-months{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-bottom:3px}
+.tl-mlbl{font-size:8.5px;text-align:center;color:var(--text-3);text-transform:uppercase;font-family:var(--mono)}
+.tl-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;height:10px;margin-bottom:10px}
+.tl-bar{border-radius:2px;background:var(--bg-4);height:100%}
+.tl-bar.ind{background:var(--purple)}
+.tl-bar.out{background:var(--green);opacity:.8}
+.tl-bar.hvst{background:var(--amber)}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:8px}
+.dbadge{background:var(--bg-4);border:1px solid var(--border-1);border-radius:var(--r);padding:7px 9px}
+.dlbl{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);font-weight:600;margin-bottom:2px}
+.dval{font-size:12px;color:var(--text-1);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.chip{padding:2px 7px;border-radius:var(--r-pill);font-size:10px;font-weight:500}
+.cgood{background:var(--green-dim);color:var(--green);border:1px solid rgba(74,222,128,.2)}
+.cbad{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border)}
+/* kb */
+.kb-sec{background:var(--bg-3);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:13px 15px;margin-bottom:12px}
+.kb-sec h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green);margin-bottom:8px}
+.kb-sec p,.kb-sec ul{font-size:12.5px;color:var(--text-2);line-height:1.65}
+.kb-sec ul{padding-left:16px}
+.kb-sec li{margin-bottom:4px}
+.culgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:7px;margin-top:7px}
+.culcard{background:var(--bg-4);border:1px solid var(--border-1);border-radius:var(--r);padding:9px 11px}
+.culname{font-size:12px;font-weight:600;color:var(--text-1);margin-bottom:3px}
+.culdtm{display:inline-block;font-family:var(--mono);font-size:9.5px;color:var(--green);background:var(--green-dim);padding:1px 5px;border-radius:3px;margin-bottom:4px}
+.culnote{font-size:10.5px;color:var(--text-3);line-height:1.5}
+.info-hl{background:var(--green-dim);border:1px solid rgba(74,222,128,.2);border-radius:var(--r);padding:9px 11px;font-size:12px;color:var(--green);margin-top:7px;line-height:1.6}
+
+/* bed edit modal */
+.bed-modal-inner{max-width:380px}
+.fm-label{font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;margin-top:12px;display:block}
+.fm-label:first-child{margin-top:0}
+.fm-input{width:100%;padding:7px 10px;background:var(--bg-3);border:1px solid var(--border-2);border-radius:var(--r);font-size:12.5px;font-family:var(--font);color:var(--text-1);outline:none;transition:border-color .15s}
+.fm-input:focus{border-color:rgba(74,222,128,.45)}
+.fm-actions{display:flex;gap:7px;margin-top:14px;justify-content:flex-end}
+.fm-btn{padding:6px 14px;border-radius:var(--r);border:1px solid var(--border-2);font-size:12px;font-family:var(--font);font-weight:500;cursor:pointer;transition:all .12s}
+.fm-btn.primary{background:var(--green);border-color:var(--green);color:#0a0b0d;font-weight:600}
+.fm-btn.primary:hover{background:#22c55e}
+.fm-btn.ghost{background:var(--bg-3);color:var(--text-2)}
+.fm-btn.ghost:hover{background:var(--bg-hover);color:var(--text-1)}
+.fm-btn.danger{background:var(--red-dim);border-color:var(--red-border);color:var(--red)}
+.fm-btn.danger:hover{background:rgba(248,113,113,.22)}
+
+/* TOAST */
+#toast{position:fixed;bottom:56px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--bg-3);border:1px solid var(--border-2);color:var(--text-1);font-size:12px;font-family:var(--font);padding:7px 15px;border-radius:var(--r-pill);box-shadow:var(--shadow-lg);z-index:9999;pointer-events:none;opacity:0;transition:all .2s;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">🌱</div>
+    <div><div class="logo-text">Garden Planner</div><div class="logo-sub">West Michigan</div></div>
+  </div>
+  <div class="h-sep"></div>
+  <span class="zone-badge">Zone 5b–6a</span>
+  <div class="h-space"></div>
+  <button class="hbtn" onclick="showTimeline()">📅 Timeline</button>
+  <button class="hbtn primary" onclick="exportPlan()">⬇ Export JSON</button>
+  <button class="hbtn" onclick="document.getElementById('importFile').click()">⬆ Import</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importPlan(event)">
+  <div class="h-sep"></div>
+  <button class="hbtn" onclick="clearAll()">🗑 Clear</button>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="sb-title">Plant Library</div>
+      <input class="sb-search" id="search" placeholder="Search plants…" oninput="filterPlants()" />
+      <div class="cat-filters" id="catFilters"></div>
+    </div>
+    <div class="sb-list" id="plantList"></div>
+  </aside>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <div class="toolbar">
+      <!-- Tools -->
+      <button class="tbtn active" id="tool-select" onclick="setTool('select')" title="Select & move">↖ Select</button>
+      <button class="tbtn" id="tool-pan" onclick="setTool('pan')" title="Pan canvas (or hold Space)">✋ Pan</button>
+      <button class="tbtn" id="tool-bed" onclick="setTool('bed')" title="Draw raised bed">⬜ Draw Bed</button>
+      <div class="tb-sep"></div>
+      <!-- Grid size -->
+      <button class="tbtn" onclick="changeGrid(-2)" title="Shrink grid">－</button>
+      <span class="zoom-num" id="gridSizeDisplay">10×10</span>
+      <button class="tbtn" onclick="changeGrid(2)" title="Expand grid">＋</button>
+      <div class="tb-sep"></div>
+      <!-- Zoom -->
+      <button class="tbtn" onclick="adjustZoom(-0.15)">－</button>
+      <span class="zoom-num" id="zoomDisplay">100%</span>
+      <button class="tbtn" onclick="adjustZoom(0.15)">＋</button>
+      <button class="tbtn" onclick="resetView()" title="Reset view">⊙</button>
+      <div class="tb-sep"></div>
+      <span class="tb-hint">Scroll = zoom · Space+drag = pan · Shift+click = remove</span>
+      <div class="tb-space"></div>
+      <span class="plant-count" id="plantCount"></span>
+    </div>
+
+    <div class="canvas-outer" id="canvasOuter">
+      <!-- The infinite canvas -->
+      <div id="canvas"></div>
+      <div id="coord">0, 0</div>
+      <div class="canvas-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(74,222,128,.45);border:1px solid rgba(74,222,128,.5)"></div>Good zone</div>
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(248,113,113,.45);border:1px solid rgba(248,113,113,.5)"></div>Conflict</div>
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(251,191,36,.35);border:1px solid rgba(251,191,36,.4)"></div>Neighbor slot</div>
+        <div class="leg-item"><div class="leg-dot" style="background:rgba(251,191,36,.15);border:2px solid rgba(251,191,36,.7)"></div>Raised bed</div>
+      </div>
+
+      <!-- TIPS PANEL -->
+      <div id="tips-panel">
+        <div class="tips-hd" onclick="toggleTips()">
+          <div class="tips-hd-l"><div class="tips-icon">💡</div>Garden Tips</div>
+          <button class="tips-toggle">▲</button>
+        </div>
+        <div id="tips-body">
+          <div class="tip-row">⠿ Drag plants from the sidebar to the grid</div>
+          <div class="tip-row">⠿ Draw Bed tool → click-drag to create raised beds</div>
+          <div class="tip-row">⠿ Scroll wheel to zoom, Space+drag to pan</div>
+          <div class="tip-row">⠿ Shift+click a plant to remove it</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TIMELINE MODAL -->
+<div class="modal-bg" id="timelineModal">
+  <div class="modal-box" style="max-width:840px">
+    <div class="modal-hd">
+      <h2>📅 Planting Timeline — West Michigan Zone 5b–6a</h2>
+      <button class="modal-close" onclick="closeModal('timelineModal')">✕</button>
+    </div>
+    <div class="modal-body" id="timelineContent"></div>
+  </div>
+</div>
+
+<!-- KB MODAL -->
+<div class="modal-bg" id="kbModal">
+  <div class="modal-box" style="max-width:680px">
+    <div class="modal-hd">
+      <h2 id="kbTitle">Plant Guide</h2>
+      <button class="modal-close" onclick="closeModal('kbModal')">✕</button>
+    </div>
+    <div class="modal-body" id="kbContent"></div>
+  </div>
+</div>
+
+<!-- BED EDIT MODAL -->
+<div class="modal-bg" id="bedModal">
+  <div class="modal-box bed-modal-inner">
+    <div class="modal-hd">
+      <h2>🌿 Edit Raised Bed</h2>
+      <button class="modal-close" onclick="closeModal('bedModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="fm-label">Bed Name</label>
+      <input class="fm-input" id="bedNameInput" placeholder="e.g. South Bed, Herb Corner…" />
+      <label class="fm-label">Notes</label>
+      <input class="fm-input" id="bedNotesInput" placeholder="Soil mix, amendments, plans…" />
+      <div class="fm-actions">
+        <button class="fm-btn danger" onclick="deleteSelectedBed()">Delete</button>
+        <button class="fm-btn ghost" onclick="closeModal('bedModal')">Cancel</button>
+        <button class="fm-btn primary" onclick="saveBed()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════
+   PLANT DATABASE
+══════════════════════════════════════ */
+const PLANTS = {
+  // ── VEGETABLES ──────────────────────
+  tomato:{name:'Tomato',cat:'vegetable',icon:'🍅',sun:'Full sun',water:'1–2 in/wk',spacing:'18–24"',soil:'pH 6.0–6.8',
+    good:['carrot','onion','garlic','basil','parsley','marigold','borage'],bad:['potato','fennel'],
+    plantingMonths:[2,3,4],startIndoors:6,harvestStart:8,harvestEnd:12,
+    cultivars:[{name:'Early Girl',dtm:50,notes:'Reliable, disease resistant'},{name:'Brandywine',dtm:80,notes:'Heirloom beefsteak, incredible flavor'},{name:'Sun Gold',dtm:57,notes:'Cherry, prolific and sweet'},{name:'Cherokee Purple',dtm:72,notes:'Rich complex flavor, heat tolerant'}],
+    planting:'Start indoors 6 weeks before last frost (≈April 1). Transplant late May when soil is 60°F+. Plant deep — bury stem to first leaves.',
+    care:'Stake or cage early. Prune suckers on indeterminate varieties. Mulch 2–3". Water deeply 2×/week. Side-dress when fruiting begins.',
+    pests:'Hornworms (handpick/BT), early blight (remove lower leaves, mulch), blossom end rot (consistent watering).',
+    harvest:'Pick when fully colored but firm. Harvest before Oct frost — unripe fruit will ripen indoors.'},
+
+  pepper:{name:'Pepper',cat:'vegetable',icon:'🌶️',sun:'Full sun',water:'1–1.5 in/wk',spacing:'18"',soil:'pH 6.0–6.8',
+    good:['onion','garlic','basil','marigold','carrot'],bad:['fennel'],
+    plantingMonths:[3,4,5],startIndoors:8,harvestStart:10,harvestEnd:16,
+    cultivars:[{name:'California Wonder',dtm:75,notes:'Classic bell, turns red'},{name:'Jalapeño',dtm:70,notes:'Medium heat, prolific'},{name:'Shishito',dtm:60,notes:'Mild, fast, 1/10 is spicy'},{name:'Sweet Banana',dtm:70,notes:'Very productive wax type'}],
+    planting:'Start 8 weeks before last frost. Needs soil 65°F+ to transplant. Black plastic mulch helps warm soil.',
+    care:'Even moisture. Feed when fruiting. Stake heavy varieties.',
+    pests:'Aphids, cutworms, blossom end rot from inconsistent watering.',
+    harvest:'Pick green or wait for full color — sweeter when ripe. Cut with scissors.'},
+
+  cucumber:{name:'Cucumber',cat:'vegetable',icon:'🥒',sun:'Full sun',water:'1–2 in/wk',spacing:'12" (trellis)',soil:'pH 6.0–7.0',
+    good:['beans','peas','radish','marigold','nasturtium','sunflower','dill'],bad:['potato','sage'],
+    plantingMonths:[4,5],startIndoors:2,harvestStart:6,harvestEnd:9,
+    cultivars:[{name:'Straight Eight',dtm:58,notes:'Classic slicer, reliable'},{name:'Spacemaster',dtm:60,notes:'Compact, good for raised beds'},{name:'Pickling',dtm:50,notes:'Small, crispy, perfect for pickles'},{name:'Lemon',dtm:58,notes:'Round, mild, fun novelty'}],
+    planting:'Direct sow after last frost when soil is warm (late May). Or start 2–3 weeks indoors. Trellis to save space.',
+    care:'Consistent watering critical — bitter fruit from drought stress. Feed weekly. Harvest frequently.',
+    pests:'Cucumber beetle (row covers early season), powdery mildew (space plants, avoid wet leaves).',
+    harvest:'Harvest before seeds harden. Check daily at peak season.'},
+
+  zucchini:{name:'Zucchini',cat:'vegetable',icon:'🫑',sun:'Full sun',water:'1–2 in/wk',spacing:'24–36"',soil:'pH 6.0–7.5',
+    good:['nasturtium','marigold','beans','corn'],bad:['potato','fennel'],
+    plantingMonths:[4,5],startIndoors:2,harvestStart:5,harvestEnd:8,
+    cultivars:[{name:'Black Beauty',dtm:50,notes:'Classic, very prolific'},{name:'Costata Romanesco',dtm:52,notes:'Italian heirloom, nutty flavor'},{name:'Yellow Crookneck',dtm:50,notes:'Yellow summer squash'},{name:'Patio Star',dtm:46,notes:'Compact, good for small beds'}],
+    planting:'Plant 1–2 per household — very prolific. Direct sow or transplant after last frost.',
+    care:'Hand-pollinate if bee activity is low. Harvest small for best flavor and to keep plant producing.',
+    pests:'Squash vine borer (cover stems, row cover early), powdery mildew.',
+    harvest:'Best at 6–8 inches. Harvest daily — giants happen overnight and reduce plant productivity.'},
+
+  beans:{name:'Green Beans',cat:'vegetable',icon:'🫘',sun:'Full sun',water:'1 in/wk',spacing:'4–6"',soil:'pH 6.0–7.0',
+    good:['carrot','cucumber','squash','corn','potato','marigold','rosemary'],bad:['onion','garlic','fennel'],
+    plantingMonths:[4,5,6],startIndoors:0,harvestStart:6,harvestEnd:9,
+    cultivars:[{name:'Blue Lake',dtm:55,notes:'Classic, stringless, reliable'},{name:'Dragon Tongue',dtm:57,notes:'Yellow with purple streaks, stunning'},{name:'Kentucky Wonder',dtm:65,notes:'Pole bean, high yield'},{name:'Provider',dtm:50,notes:'Cold-tolerant, good for early sowing'}],
+    planting:'Direct sow only — hates transplanting. After last frost, sow every 2–3 weeks for continuous harvest through July.',
+    care:'Don\'t over-fertilize with nitrogen (they fix their own). Water at soil level. Harvest often.',
+    pests:'Mexican bean beetle, aphids, bean mosaic virus (buy disease-resistant varieties).',
+    harvest:'Pick before seeds bulge the pod. Harvest every 2–3 days at peak. Best fresh same day.'},
+
+  carrot:{name:'Carrot',cat:'vegetable',icon:'🥕',sun:'Full–part sun',water:'1 in/wk',spacing:'2–3"',soil:'Deep, loose, pH 6.0–6.8',
+    good:['onion','tomato','lettuce','rosemary','sage','beans'],bad:['dill','fennel'],
+    plantingMonths:[2,3,7,8],startIndoors:0,harvestStart:10,harvestEnd:14,
+    cultivars:[{name:'Nantes',dtm:65,notes:'Sweet, cylindrical, stores well'},{name:'Danvers 126',dtm:75,notes:'Tolerates heavier soil'},{name:'Touchon',dtm:70,notes:'Coreless French heirloom'},{name:'Rainbow Mix',dtm:70,notes:'Purple, yellow, white varieties'}],
+    planting:'Direct sow 3–4 weeks before last frost. Loose soil 12" deep is critical. Thin to 2" when 2" tall.',
+    care:'Consistent moisture. No excess nitrogen — causes forking. Frost improves sweetness.',
+    pests:'Carrot rust fly (row covers), wireworms.',
+    harvest:'Pull when shoulders reach 3/4". Can overwinter under 12" mulch.'},
+
+  lettuce:{name:'Lettuce',cat:'vegetable',icon:'🥬',sun:'Part sun',water:'1 in/wk',spacing:'8–10"',soil:'Moist, pH 6.0–7.0',
+    good:['carrot','radish','onion','strawberry','chive','nasturtium'],bad:['fennel','celery'],
+    plantingMonths:[2,3,8,9],startIndoors:4,harvestStart:6,harvestEnd:10,
+    cultivars:[{name:'Buttercrunch',dtm:55,notes:'Heat tolerant, bibb type'},{name:'Red Sails',dtm:45,notes:'Bolt resistant, loose-leaf'},{name:'Winter Density',dtm:60,notes:'Romaine, cold hardy'},{name:'Salad Bowl Mix',dtm:45,notes:'Cut-and-come-again'}],
+    planting:'Start indoors 4 weeks before last frost, or direct sow early April. Succession sow every 2 weeks.',
+    care:'Keep consistently moist. Mulch to keep roots cool. Shade in summer heat.',
+    pests:'Slugs, aphids. Row covers help with both.',
+    harvest:'Cut-and-come-again outer leaves at 4–6". Bolts in heat — best spring and fall crop.'},
+
+  spinach:{name:'Spinach',cat:'vegetable',icon:'🌿',sun:'Full–part sun',water:'1 in/wk',spacing:'4–6"',soil:'pH 6.5–7.0',
+    good:['strawberry','peas','beans','celery'],bad:['fennel'],
+    plantingMonths:[2,3,8,9],startIndoors:0,harvestStart:5,harvestEnd:8,
+    cultivars:[{name:'Bloomsdale',dtm:48,notes:'Savoy type, very productive'},{name:'Tyee',dtm:45,notes:'Bolt resistant hybrid'},{name:'Malabar',dtm:70,notes:'Heat tolerant summer type'},{name:'Space',dtm:40,notes:'Smooth leaves, mild flavor'}],
+    planting:'Direct sow 6 weeks before last frost (early April). Tolerates light frost. Sow again late August for fall.',
+    care:'Fast growing. Water consistently. Bolts in heat.',
+    pests:'Leaf miners (row covers). Generally problem-free.',
+    harvest:'Harvest outer leaves at 3–4". Bolts quickly in heat — succession sow.'},
+
+  peas:{name:'Peas',cat:'vegetable',icon:'🫛',sun:'Full sun',water:'Moderate',spacing:'2–3"',soil:'pH 6.0–7.5',
+    good:['carrot','radish','cucumber','corn','beans','mint','chive'],bad:['onion','garlic','fennel'],
+    plantingMonths:[2,3],startIndoors:0,harvestStart:6,harvestEnd:8,
+    cultivars:[{name:'Sugar Snap',dtm:62,notes:'Eat pod and all, sweet'},{name:'Little Marvel',dtm:63,notes:'Shelling pea, compact plant'},{name:'Oregon Sugar Pod',dtm:60,notes:'Snow pea, flat pod'},{name:'Maestro',dtm:61,notes:'Disease resistant, prolific'}],
+    planting:'Direct sow as early as soil can be worked (mid-April). Plant against a trellis or fence.',
+    care:'Fixes nitrogen. Does not tolerate heat — stops producing. Plant early and enjoy the spring flush.',
+    pests:'Aphids, pea weevils. Generally problem-free in cool weather.',
+    harvest:'Harvest daily when pods are plump. Quality drops fast — eat or freeze same day.'},
+
+  corn:{name:'Sweet Corn',cat:'vegetable',icon:'🌽',sun:'Full sun',water:'Heavy feeder',spacing:'12" in blocks',soil:'Rich, pH 5.8–6.8',
+    good:['beans','squash','zucchini','cucumber','peas'],bad:['tomato','fennel'],
+    plantingMonths:[4,5],startIndoors:0,harvestStart:8,harvestEnd:10,
+    cultivars:[{name:'Peaches & Cream',dtm:83,notes:'Bicolor, sweet, classic'},{name:'Honey Select',dtm:79,notes:'Tricolor, exceptional sweetness'},{name:'Incredible',dtm:85,notes:'Yellow, disease resistant'},{name:'Picasso',dtm:84,notes:'Multicolor, striking'}],
+    planting:'Plant in blocks of 4+ rows for wind pollination. Sow after last frost when soil is 60°F+.',
+    care:'Heavy feeder — side-dress with nitrogen. Water deeply especially when silking.',
+    pests:'Corn earworm, European corn borer, raccoons (the ultimate enemy).',
+    harvest:'Silks turn brown and dry. Kernels spurt milky juice when pierced. Eat within hours of picking.'},
+
+  potato:{name:'Potato',cat:'vegetable',icon:'🥔',sun:'Full sun',water:'1–2 in/wk',spacing:'12"',soil:'Loose, pH 4.8–5.5',
+    good:['beans','horseradish','marigold'],bad:['tomato','pepper','cucumber','sunflower'],
+    plantingMonths:[2,3,4],startIndoors:0,harvestStart:14,harvestEnd:20,
+    cultivars:[{name:'Yukon Gold',dtm:80,notes:'All-purpose, buttery yellow flesh'},{name:'Red Pontiac',dtm:100,notes:'Red skin, boiling and salads'},{name:'Kennebec',dtm:100,notes:'White, versatile, scab resistant'},{name:'Purple Majesty',dtm:85,notes:'Deep purple, high antioxidants'}],
+    planting:'Plant certified seed potatoes 2–4 weeks before last frost (late April). Hill soil as plants grow.',
+    care:'Hill 2–3 times to prevent greening. Consistent moisture during tuber formation.',
+    pests:'Colorado potato beetle, late blight. Rotate crops — 3-year minimum.',
+    harvest:'When vines die (90–120 days). Cure 2 weeks at 50–60°F before storage.'},
+
+  onion:{name:'Onion',cat:'vegetable',icon:'🧅',sun:'Full sun',water:'1 in/wk',spacing:'4–6"',soil:'pH 6.0–6.8',
+    good:['carrot','tomato','brassica','pepper','lettuce','strawberry'],bad:['beans','peas','sage'],
+    plantingMonths:[2,3,9,10],startIndoors:10,harvestStart:16,harvestEnd:24,
+    cultivars:[{name:'Copra',dtm:104,notes:'Storage onion, stores 8+ months'},{name:'Candy',dtm:85,notes:'Sweet, yellow, eat fresh'},{name:'Red Wing',dtm:115,notes:'Red storage, long keeping'}],
+    planting:'Use LONG-DAY varieties for Michigan. Plant early — mid April. Rows 12" apart.',
+    care:'Critical: weed control. Stop watering when tops fall.',
+    pests:'Onion maggots (row cover), thrips.',
+    harvest:'When 50% tops fall. Cure 2–3 weeks in warm, shaded, ventilated spot.'},
+
+  garlic:{name:'Garlic',cat:'vegetable',icon:'🧄',sun:'Full sun',water:'1 in/wk',spacing:'6"',soil:'pH 6.0–7.0',
+    good:['tomato','pepper','carrot','brassica'],bad:['beans','peas','sage'],
+    plantingMonths:[9,10,11],startIndoors:0,harvestStart:36,harvestEnd:44,
+    cultivars:[{name:'German White',dtm:240,notes:'Hardneck, large cloves'},{name:'Chesnok Red',dtm:240,notes:'Purple stripe, rich flavor'},{name:'Inchelium Red',dtm:240,notes:'Softneck, stores longest'}],
+    planting:'PLANT IN FALL (October). Separate cloves, plant 2" deep. Mulch 4–6" straw.',
+    care:'Remove scapes in late spring. Stop watering late June.',
+    pests:'Few. White rot is serious — no cure if present.',
+    harvest:'When lower 4–5 leaves are brown (late June/July). Cure 2–3 weeks.'},
+
+  radish:{name:'Radish',cat:'vegetable',icon:'🔴',sun:'Full–part sun',water:'1 in/wk',spacing:'2"',soil:'Loose, pH 6.0–7.0',
+    good:['cucumber','peas','lettuce','nasturtium','carrot','beans'],bad:['potato'],
+    plantingMonths:[2,3,4,8,9],startIndoors:0,harvestStart:3,harvestEnd:5,
+    cultivars:[{name:'Cherry Belle',dtm:22,notes:'Classic round red, mild'},{name:'French Breakfast',dtm:25,notes:'Oblong, red/white tip, crisp'},{name:'Watermelon',dtm:60,notes:'Large, green/pink, winter type'}],
+    planting:'Direct sow early April. Succession every 7–10 days. Use as row markers for slow crops.',
+    care:'Fast growth = few problems. Harvest promptly — gets pithy fast.',
+    pests:'Flea beetles on leaves (tolerable), cabbage root maggots.',
+    harvest:'3–4 weeks for spring types. Pull at 1" diameter.'},
+
+  beet:{name:'Beet',cat:'vegetable',icon:'🟣',sun:'Full–part sun',water:'Moderate',spacing:'3–4"',soil:'pH 6.0–7.0',
+    good:['onion','lettuce','garlic','brassica'],bad:['beans','corn','mustard'],
+    plantingMonths:[3,4,7,8],startIndoors:0,harvestStart:7,harvestEnd:10,
+    cultivars:[{name:'Detroit Dark Red',dtm:60,notes:'Classic, reliable, versatile'},{name:'Chioggia',dtm:55,notes:'Candy-striped, Italian heirloom'},{name:'Golden',dtm:55,notes:'Yellow, mild, non-staining'},{name:'Cylindra',dtm:60,notes:'Cylindrical, easy to slice'}],
+    planting:'Each "seed" is a cluster — thin to 3–4". Direct sow early April. Sow again in August for fall.',
+    care:'Boron deficiency causes hollow centers — use balanced fertilizer. Both root and greens are edible.',
+    pests:'Leaf miners, aphids. Generally easy.',
+    harvest:'Best at 1.5–2" diameter. Greens excellent too.'},
+
+  broccoli:{name:'Broccoli',cat:'vegetable',icon:'🥦',sun:'Full sun',water:'Consistent',spacing:'18–24"',soil:'pH 6.5–7.0',
+    good:['beet','celery','onion','potato','marigold','nasturtium','dill'],bad:['tomato','pepper','beans','strawberry','fennel'],
+    plantingMonths:[2,3,7,8],startIndoors:6,harvestStart:10,harvestEnd:14,
+    cultivars:[{name:'Waltham 29',dtm:85,notes:'Heirloom, lots of side shoots'},{name:'Belstar',dtm:65,notes:'Blue-green heads, reliable'},{name:'Di Cicco',dtm:48,notes:'Italian heirloom, prolific shoots'},{name:'Calabrese',dtm:58,notes:'Classic, large central head'}],
+    planting:'Start indoors 6 weeks before last frost for spring. Or start late June for fall transplant.',
+    care:'Use row cover against cabbage moths. Feed with balanced fertilizer.',
+    pests:'Cabbage moth larvae (row cover or BT), aphids, flea beetles.',
+    harvest:'Cut central head when tight, before flowers open. Side shoots continue for weeks.'},
+
+  kale:{name:'Kale',cat:'vegetable',icon:'🍃',sun:'Full–part sun',water:'Moderate',spacing:'18"',soil:'pH 6.0–7.5',
+    good:['beet','onion','marigold','nasturtium'],bad:['tomato','pepper','beans','fennel'],
+    plantingMonths:[2,3,7,8],startIndoors:6,harvestStart:8,harvestEnd:20,
+    cultivars:[{name:'Lacinato',dtm:62,notes:'Dinosaur kale, tender, Italian'},{name:'Red Russian',dtm:50,notes:'Flat leaves, mild, cold hardy'},{name:'Curly Scotch',dtm:55,notes:'Classic curly, very cold hardy'},{name:'Winterbor',dtm:60,notes:'Extremely cold tolerant'}],
+    planting:'Start like broccoli. Very cold tolerant — can harvest through December in W. MI under mulch.',
+    care:'Harvest outer leaves continuously. Frost dramatically improves sweetness.',
+    pests:'Same as broccoli — cabbage moth larvae are the main pest.',
+    harvest:'Pick outer leaves when they reach 8–10". Frosted kale is noticeably sweeter.'},
+
+  strawberry:{name:'Strawberry',cat:'fruit',icon:'🍓',sun:'Full sun',water:'Consistent',spacing:'12–18"',soil:'pH 5.5–6.5',
+    good:['lettuce','spinach','onion','thyme','borage','sage'],bad:['broccoli','fennel','tomato'],
+    plantingMonths:[3,4],startIndoors:0,harvestStart:12,harvestEnd:20,
+    cultivars:[{name:'Earliglow',dtm:null,notes:'June-bearing, excellent flavor'},{name:'Jewel',dtm:null,notes:'June-bearing, large berries'},{name:'Ozark Beauty',dtm:null,notes:'Everbearing, all-season crop'},{name:'Albion',dtm:null,notes:'Day-neutral, consistent producer'}],
+    planting:'Plant bare-root crowns in spring (April) or use potted transplants. Crown must be at soil level.',
+    care:'Renovate bed after harvest. Remove runners for bigger berries, or allow to fill bed.',
+    pests:'Slugs, gray mold (good air circulation), tarnished plant bug.',
+    harvest:'Full red — don\'t pick early. First good harvest in year 2 from bare root.'},
+
+  // ── HERBS ──────────────────────────
+  basil:{name:'Basil',cat:'herb',icon:'🌿',sun:'Full sun',water:'Regular, moist',spacing:'12–18"',soil:'pH 6.0–7.0',
+    good:['tomato','pepper','marigold','oregano'],bad:['sage','fennel','thyme'],
+    plantingMonths:[4,5],startIndoors:4,harvestStart:4,harvestEnd:9,
+    cultivars:[{name:'Genovese',dtm:68,notes:'Classic Italian, large leaves'},{name:'Thai',dtm:60,notes:'Anise flavor, purple flowers'},{name:'Purple Ruffles',dtm:66,notes:'Stunning, ornamental and edible'},{name:'Lemon',dtm:60,notes:'Citrus notes, unique'}],
+    planting:'Loves heat — don\'t rush outdoors before soil is warm (late May). Start indoors 4 weeks before last frost.',
+    care:'Pinch flower buds to extend season. Harvest from the top. Keep indoors after frost.',
+    pests:'Aphids, Japanese beetles. Generally easy.',
+    harvest:'Harvest regularly from the top. Best before flowering. Freeze or make pesto to preserve.'},
+
+  parsley:{name:'Parsley',cat:'herb',icon:'🫚',sun:'Full–part sun',water:'Consistent',spacing:'8–10"',soil:'pH 6.0–7.0',
+    good:['tomato','asparagus','carrot'],bad:['onion','garlic'],
+    plantingMonths:[2,3],startIndoors:6,harvestStart:8,harvestEnd:20,
+    cultivars:[{name:'Italian Flat Leaf',dtm:75,notes:'Best flavor, preferred for cooking'},{name:'Curly',dtm:75,notes:'Decorative, milder flavor'},{name:'Hamburg Root',dtm:90,notes:'Grown for edible root too'}],
+    planting:'Slow to germinate (soak seeds overnight). Start indoors 6–8 weeks before last frost.',
+    care:'Biennial — overwinters and seeds year 2. Host for black swallowtail butterfly caterpillars.',
+    pests:'Few. Caterpillars are actually welcome — let them be.',
+    harvest:'Cut outer stems at soil level. Use fresh or dry.'},
+
+  dill:{name:'Dill',cat:'herb',icon:'🌾',sun:'Full sun',water:'Moderate',spacing:'12"',soil:'pH 5.5–6.5',
+    good:['cucumber','broccoli','lettuce','onion'],bad:['carrot','fennel','tomato'],
+    plantingMonths:[3,4,5,6],startIndoors:0,harvestStart:6,harvestEnd:10,
+    cultivars:[{name:'Bouquet',dtm:60,notes:'Classic, tall, good seed production'},{name:'Fernleaf',dtm:55,notes:'Compact, slow to bolt, patio friendly'},{name:'Hera',dtm:55,notes:'Slow bolt, lots of leaf production'}],
+    planting:'Direct sow only — hates transplanting. Succession sow every 3 weeks through June.',
+    care:'Self-seeds prolifically. Excellent for pickling with cucumbers.',
+    pests:'Few. Attracts beneficial insects.',
+    harvest:'Harvest leaves anytime. Seeds after they turn tan/brown.'},
+
+  chive:{name:'Chive',cat:'herb',icon:'🧅',sun:'Full–part sun',water:'Moderate',spacing:'6"',soil:'pH 6.0–7.0',
+    good:['carrot','tomato','rose','apple'],bad:['beans','peas'],
+    plantingMonths:[2,3],startIndoors:6,harvestStart:4,harvestEnd:20,
+    cultivars:[{name:'Common Chive',dtm:80,notes:'Classic, purple blooms'},{name:'Garlic Chive',dtm:80,notes:'Flat leaf, garlic flavor, white flowers'}],
+    planting:'Perennial! Start indoors early or plant divisions. Comes back every year.',
+    care:'Divide clumps every 3 years. Flowers are edible and attract pollinators. Repels aphids.',
+    pests:'Almost none. Very easy.',
+    harvest:'Clip leaves 1–2" above ground anytime. Blooms in spring — harvest those too.'},
+
+  mint:{name:'Mint',cat:'herb',icon:'🍃',sun:'Part shade',water:'Moist',spacing:'24" (CONTAIN)',soil:'pH 6.0–7.0',
+    good:['peas','tomato','broccoli','carrot'],bad:['parsley'],
+    plantingMonths:[3,4],startIndoors:6,harvestStart:4,harvestEnd:20,
+    cultivars:[{name:'Spearmint',dtm:null,notes:'Classic culinary mint'},{name:'Peppermint',dtm:null,notes:'Strong, good for tea'},{name:'Chocolate Mint',dtm:null,notes:'Dessert flavored, gorgeous'},{name:'Apple Mint',dtm:null,notes:'Fruity, fuzzy leaves'}],
+    planting:'PLANT IN A BURIED CONTAINER or it will take over your entire garden. Spreads by runners aggressively.',
+    care:'Very easy. Spreads aggressively — contained bed or pot within the bed.',
+    pests:'Almost none. Repels aphids and ants.',
+    harvest:'Harvest before flowering for best flavor. Dry or freeze for winter use.'},
+
+  rosemary:{name:'Rosemary',cat:'herb',icon:'🌲',sun:'Full sun',water:'Low (drought tolerant)',spacing:'24"',soil:'Sandy, pH 6.0–8.0',
+    good:['beans','carrot','broccoli','sage'],bad:['mint','basil','cucumber'],
+    plantingMonths:[4,5],startIndoors:8,harvestStart:6,harvestEnd:18,
+    cultivars:[{name:'Arp',dtm:null,notes:'Most cold hardy — best for WM'},{name:'Tuscan Blue',dtm:null,notes:'Upright, classic culinary'},{name:'Prostratus',dtm:null,notes:'Trailing, good for containers'}],
+    planting:'Not reliably hardy in zone 6a. Treat as annual or overwinter indoors. Slow from seed — buy transplants.',
+    care:'Excellent drainage essential. Drought tolerant once established.',
+    pests:'Few. Root rot if overwatered.',
+    harvest:'Trim stems anytime. Prune after flowering. Does not die back — pick year-round indoors.'},
+
+  sage:{name:'Sage',cat:'herb',icon:'🫧',sun:'Full sun',water:'Low',spacing:'18–24"',soil:'Well-draining, pH 6.0–7.0',
+    good:['rosemary','carrot','broccoli','tomato','beans'],bad:['onion','basil','cucumber'],
+    plantingMonths:[3,4],startIndoors:6,harvestStart:6,harvestEnd:20,
+    cultivars:[{name:'Common Sage',dtm:75,notes:'Classic culinary variety'},{name:'Purple Sage',dtm:75,notes:'Ornamental, same flavor'},{name:'Tricolor',dtm:75,notes:'Pink/white/green, striking'}],
+    planting:'Perennial in zone 5+. Start indoors or buy transplants. Repels cabbage moths.',
+    care:'Drought tolerant. Prune hard in spring to prevent woodiness.',
+    pests:'Almost none. Repels many garden pests.',
+    harvest:'Harvest in morning. Don\'t take more than 1/3 at once.'},
+
+  thyme:{name:'Thyme',cat:'herb',icon:'🌱',sun:'Full sun',water:'Low',spacing:'12"',soil:'Well-draining, pH 6.0–8.0',
+    good:['cabbage','tomato','eggplant','strawberry'],bad:['basil'],
+    plantingMonths:[3,4],startIndoors:6,harvestStart:6,harvestEnd:20,
+    cultivars:[{name:'English Thyme',dtm:70,notes:'Classic culinary thyme'},{name:'Lemon Thyme',dtm:70,notes:'Bright citrus scent'},{name:'Creeping Thyme',dtm:70,notes:'Ground cover, ornamental, edible'}],
+    planting:'Perennial in zone 5+. Drought tolerant. Very easy to grow. Plant near strawberries.',
+    care:'Trim after flowering to keep compact. Very long-lived perennial.',
+    pests:'Almost none.',
+    harvest:'Anytime. Best before and during flowering.'},
+
+  fennel:{name:'Fennel',cat:'herb',icon:'🌿',sun:'Full sun',water:'Moderate',spacing:'18"',soil:'pH 6.0–7.0',
+    good:[],bad:['tomato','pepper','beans','carrot','cucumber','corn','broccoli','dill'],
+    plantingMonths:[4,5],startIndoors:0,harvestStart:8,harvestEnd:12,
+    cultivars:[{name:'Florence Fennel',dtm:85,notes:'Grown for bulb (finocchio)'},{name:'Bronze Fennel',dtm:80,notes:'Ornamental, feathery bronze fronds'}],
+    planting:'Direct sow. ISOLATE FROM MOST VEGETABLES — strongly allelopathic.',
+    care:'Give it its own dedicated bed or container. Self-seeds freely.',
+    pests:'Few. Attracts beneficial insects including swallowtail butterflies.',
+    harvest:'Harvest fronds anytime. Harvest bulb when swollen. Seeds when dry.'},
+
+  oregano:{name:'Oregano',cat:'herb',icon:'🌿',sun:'Full sun',water:'Low',spacing:'12–18"',soil:'pH 6.0–8.0',
+    good:['tomato','pepper','squash','broccoli'],bad:['fennel'],
+    plantingMonths:[3,4],startIndoors:6,harvestStart:6,harvestEnd:20,
+    cultivars:[{name:'Greek',dtm:70,notes:'Most flavorful, classic culinary'},{name:'Italian',dtm:70,notes:'Milder, larger leaves'},{name:'Hot & Spicy',dtm:70,notes:'Very pungent, compact'}],
+    planting:'Perennial. Start indoors or buy transplants. One plant yields a lot.',
+    care:'Very drought tolerant. Prune hard to prevent woodiness. Divide every few years.',
+    pests:'Almost none.',
+    harvest:'Best just before flowering. Dry easily for winter.'},
+
+  // ── FLOWERS ────────────────────────
+  marigold:{name:'Marigold',cat:'flower',icon:'🌼',sun:'Full sun',water:'Moderate',spacing:'9–12"',soil:'Average, pH 5.8–7.0',
+    good:['tomato','pepper','basil','cucumber','beans','carrot','potato'],bad:['beans'],
+    plantingMonths:[4,5],startIndoors:4,harvestStart:6,harvestEnd:11,
+    cultivars:[{name:'French Marigold',dtm:50,notes:'Small, bushy, best pest deterrent'},{name:'African Marigold',dtm:60,notes:'Large pom-pom, dramatic'},{name:'Lemon Gem',dtm:55,notes:'Signet type, edible petals'},{name:'Tangerine Gem',dtm:55,notes:'Tiny, prolific, edible'}],
+    planting:'Start indoors 4–6 weeks before last frost. Easy and fast.',
+    care:'Deadhead to prolong bloom. Repels nematodes, aphids, whiteflies. Plant throughout garden as border.',
+    pests:'Spider mites in dry weather.',
+    harvest:'Deadhead regularly. Dry seed heads for next year\'s seeds. Petals edible.'},
+
+  nasturtium:{name:'Nasturtium',cat:'flower',icon:'🌸',sun:'Full–part sun',water:'Low',spacing:'10–12"',soil:'Poor to average — don\'t over-fertilize',
+    good:['cucumber','zucchini','broccoli','radish','lettuce','beans'],bad:['fennel'],
+    plantingMonths:[4,5],startIndoors:0,harvestStart:5,harvestEnd:10,
+    cultivars:[{name:'Alaska Mix',dtm:50,notes:'Variegated leaves, stunning'},{name:'Jewel Mix',dtm:45,notes:'Compact, all colors'},{name:'Trailing Mix',dtm:52,notes:'Vining, good for hanging or fences'}],
+    planting:'Direct sow only — hates transplanting. Plant in poor soil — too much nitrogen = all leaves, no flowers.',
+    care:'Trap crop for aphids — they\'ll prefer nasturtiums over your vegetables. All parts edible and peppery.',
+    pests:'Aphids love them (intentional!). Use them as sacrificial trap plants.',
+    harvest:'Harvest flowers, leaves, and unripe seed pods (like capers). Harvest often to promote blooming.'},
+
+  borage:{name:'Borage',cat:'flower',icon:'💙',sun:'Full sun',water:'Moderate',spacing:'12"',soil:'Average, pH 6.0–7.0',
+    good:['tomato','squash','cucumber','strawberry','broccoli'],bad:[],
+    plantingMonths:[4,5],startIndoors:0,harvestStart:6,harvestEnd:10,
+    cultivars:[{name:'Common Borage',dtm:55,notes:'Bright blue flowers, self-seeds freely'}],
+    planting:'Direct sow — dislikes transplanting. Self-seeds freely after first year. Attracts bees intensely.',
+    care:'Let it self-seed. Repels tomato hornworm. Mineral accumulator — improves soil.',
+    pests:'Almost none.',
+    harvest:'Blue flowers edible, cucumber flavor. Freeze in ice cubes for drinks.'},
+
+  sunflower:{name:'Sunflower',cat:'flower',icon:'🌻',sun:'Full sun',water:'Moderate',spacing:'12–24"',soil:'pH 6.0–7.5',
+    good:['cucumber','corn','squash','nasturtium'],bad:['potato','beans'],
+    plantingMonths:[4,5],startIndoors:0,harvestStart:9,harvestEnd:11,
+    cultivars:[{name:'Mammoth',dtm:90,notes:'Giant heads, great for seeds'},{name:'Autumn Beauty',dtm:75,notes:'Multicolor, branching, long blooming'},{name:'Teddy Bear',dtm:75,notes:'Dwarf, fluffy, good for tight spaces'},{name:'Moulin Rouge',dtm:70,notes:'Deep red, stunning'}],
+    planting:'Direct sow after last frost. Easy and fast. Plant on north side of garden to avoid shading.',
+    care:'Allelopathic — can inhibit some plants. Use strategically. Birds will harvest seeds for you.',
+    pests:'Few. Stem borers on large varieties.',
+    harvest:'Seeds ready when backs of heads turn yellow/brown. Dry before storage.'},
+
+  lavender:{name:'Lavender',cat:'flower',icon:'💜',sun:'Full sun',water:'Low (drought tolerant)',spacing:'24–36"',soil:'Sandy, pH 6.5–7.5',
+    good:['tomato','pepper','broccoli','carrot'],bad:['mint','basil'],
+    plantingMonths:[3,4,5],startIndoors:8,harvestStart:12,harvestEnd:20,
+    cultivars:[{name:'Hidcote',dtm:null,notes:'Deep purple, compact, cold hardy'},{name:'Munstead',dtm:null,notes:'Earliest blooming, very hardy'},{name:'Phenomenal',dtm:null,notes:'Best WM cold hardiness, huge plant'}],
+    planting:'Not fully hardy in zone 6a — overwinter with good drainage and mulch. Start indoors 8–10 weeks early.',
+    care:'Excellent drainage is critical. Perfect drainage = long life. Poor drainage = death.',
+    pests:'Almost none. Repels many pests. Attracts pollinators massively.',
+    harvest:'Harvest just as flowers open for best fragrance. Dry bundles.'},
+
+  zinnia:{name:'Zinnia',cat:'flower',icon:'🌺',sun:'Full sun',water:'Moderate',spacing:'9–18"',soil:'Average, pH 5.5–7.0',
+    good:['tomato','cucumber','beans','squash'],bad:[],
+    plantingMonths:[4,5],startIndoors:4,harvestStart:7,harvestEnd:11,
+    cultivars:[{name:'Benary\'s Giant',dtm:75,notes:'Huge blooms, amazing cut flower'},{name:'Profusion Mix',dtm:55,notes:'Compact, mildew resistant, easy'},{name:'Cut & Come Again',dtm:60,notes:'Prolific, great for bouquets'},{name:'Queen Lime',dtm:75,notes:'Unique green/coral, designer color'}],
+    planting:'Direct sow or start indoors 4 weeks before last frost. Fast and rewarding.',
+    care:'Deadhead for continuous bloom. Cut for bouquets regularly to encourage more flowers. Attracts butterflies.',
+    pests:'Powdery mildew in humid conditions — choose resistant varieties. Generally easy.',
+    harvest:'Cut flowers when just opening. They last 1–2 weeks in a vase.'},
+
+  echinacea:{name:'Coneflower',cat:'flower',icon:'🌸',sun:'Full sun',water:'Low',spacing:'18–24"',soil:'Average, pH 6.0–7.0',
+    good:['tomato','beans','basil','hyssop'],bad:[],
+    plantingMonths:[3,4],startIndoors:8,harvestStart:12,harvestEnd:24,
+    cultivars:[{name:'Magnus',dtm:null,notes:'Classic purple, very hardy'},{name:'White Swan',dtm:null,notes:'Pure white, elegant'},{name:'PowWow Wild Berry',dtm:null,notes:'Deep rose-pink, compact'},{name:'Cheyenne Spirit Mix',dtm:null,notes:'Many colors, RHS award winner'}],
+    planting:'Perennial! Start indoors 8 weeks early or plant bare-root. Blooms year 2 from seed.',
+    care:'Drought tolerant once established. Leave seed heads for birds in winter. Divide every 4 years.',
+    pests:'Aster yellows (remove affected plants). Generally very tough.',
+    harvest:'Cut flowers or leave for birds. Deadhead for repeat bloom.'},
+
+  calendula:{name:'Calendula',cat:'flower',icon:'🟡',sun:'Full–part sun',water:'Moderate',spacing:'12–18"',soil:'pH 5.5–7.0',
+    good:['tomato','carrot','beans','asparagus'],bad:['fennel'],
+    plantingMonths:[3,4,8,9],startIndoors:4,harvestStart:6,harvestEnd:11,
+    cultivars:[{name:'Art Shades',dtm:55,notes:'Apricot/cream/orange mix, stunning'},{name:'Pacific Beauty Mix',dtm:50,notes:'Large, double, classic'},{name:'Citrus Cocktail',dtm:50,notes:'Lemon/orange, compact'}],
+    planting:'Start indoors 4–6 weeks before last frost or direct sow. Cool-season flower — loves spring and fall.',
+    care:'Deadhead religiously for continuous bloom. Edible petals. Repels aphids. Attracts beneficial insects.',
+    pests:'Aphids can cluster on stems — tolerate or spray with water.',
+    harvest:'Harvest fully open flowers daily. Petals edible in salads and tea. Self-seeds.'},
+};
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+const CELL = 56; // px per grid cell
+const GRID_COLS = 10; // initial
+const GRID_ROWS = 10;
+
+let state = {
+  gridCols: GRID_COLS,
+  gridRows: GRID_ROWS,
+  // placed plants: key = "col,row", value = { plantId, col, row }
+  placed: {},
+  // raised beds: array of { id, x, y, w, h, name, notes } in cell units
+  beds: [],
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  tool: 'select', // select | pan | bed
+  selectedBedId: null,
+  nextBedId: 1,
+};
+
+/* ═══════════════════════════════════════════
+   CATEGORY META
+═══════════════════════════════════════════ */
+const CAT_META = {
+  vegetable: { label:'Vegetables', color:'#4ade80' },
+  fruit:     { label:'Fruits',     color:'#fb923c' },
+  herb:      { label:'Herbs',      color:'#a78bfa' },
+  flower:    { label:'Flowers & Beneficials', color:'#f472b6' },
+};
+
+let activeCat = 'all';
+let searchQuery = '';
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  buildSidebar();
+  setupCanvas();
+  loadState();
+  render();
+  showToast('🌱 Garden Planner loaded');
+});
+
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+function buildSidebar() {
+  // Category filter buttons
+  const cf = document.getElementById('catFilters');
+  cf.innerHTML = '<button class="cat-btn active" data-cat="all" onclick="setCat(\'all\')">All</button>' +
+    Object.entries(CAT_META).map(([k,v]) =>
+      `<button class="cat-btn" data-cat="${k}" onclick="setCat('${k}')">${v.label.split(' ')[0]}</button>`
+    ).join('');
+
+  renderSidebar();
+}
+
+function renderSidebar() {
+  const list = document.getElementById('plantList');
+  const order = ['vegetable','fruit','herb','flower'];
+  let html = '';
+
+  order.forEach(cat => {
+    if (activeCat !== 'all' && activeCat !== cat) return;
+    const items = Object.entries(PLANTS).filter(([id, p]) =>
+      p.cat === cat &&
+      (!searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+    if (!items.length) return;
+
+    const meta = CAT_META[cat];
+    html += `<div class="cat-label" style="color:${meta.color}">${meta.label}</div>`;
+    items.forEach(([id, p]) => {
+      const goodNames = p.good.slice(0,4).map(id => PLANTS[id]?.name || id).join(', ');
+      const badNames = p.bad.slice(0,4).map(id => PLANTS[id]?.name || id).join(', ');
+      html += `
+        <div class="plant-item" draggable="true" data-plant="${id}" tabindex="0"
+             ondragstart="onPaletteDragStart(event,'${id}')" onclick="showKB('${id}')">
+          <div class="p-emoji">${p.icon}</div>
+          <div class="p-meta"><strong>${p.name}</strong><span>${p.sun.split(' ')[0]} · ${p.spacing}</span></div>
+          <div class="p-cat-dot" style="background:${meta.color}"></div>
+          <div class="ptip" id="ptip-${id}">
+            <div class="ptip-name">${p.icon} ${p.name}</div>
+            ${goodNames ? `<div class="ptip-row"><span class="ptip-lbl ptip-good">✓ Good</span><span class="ptip-good">${goodNames}</span></div>` : ''}
+            ${badNames ? `<div class="ptip-row"><span class="ptip-lbl ptip-bad">✗ Avoid</span><span class="ptip-bad">${badNames}</span></div>` : ''}
+            <div style="margin-top:5px;font-size:10px;color:var(--text-3)">${p.sun} · ${p.spacing}</div>
+          </div>
+        </div>`;
+    });
+  });
+
+  list.innerHTML = html || '<div style="padding:12px;font-size:11px;color:var(--text-3)">No plants match.</div>';
+
+  // Position tooltips via mouseenter
+  list.querySelectorAll('.plant-item').forEach(el => {
+    el.addEventListener('mouseenter', e => {
+      const tip = el.querySelector('.ptip');
+      if (!tip) return;
+      const r = el.getBoundingClientRect();
+      tip.style.top = r.top + 'px';
+      tip.style.left = (r.right + 8) + 'px';
+    });
+  });
+}
+
+function setCat(cat) {
+  activeCat = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+  renderSidebar();
+}
+
+function filterPlants() {
+  searchQuery = document.getElementById('search').value;
+  renderSidebar();
+}
+
+/* ═══════════════════════════════════════════
+   CANVAS SETUP — pan/zoom transform
+═══════════════════════════════════════════ */
+let isPanning = false;
+let panStartX, panStartY, panStartPanX, panStartPanY;
+let spaceDown = false;
+// drag from palette
+let draggingPlantId = null;
+// drag placed plant
+let draggingPlacedKey = null;
+// bed drawing
+let isDrawingBed = false;
+let bedDrawStart = null;
+let bedDrawRect = null;
+// bed dragging/resizing
+let isDraggingBed = false;
+let bedDragId = null;
+let bedDragStartX, bedDragStartY, bedDragOrigX, bedDragOrigY;
+let isResizingBed = false;
+let bedResizeId = null, bedResizeCorner = null;
+let bedResizeStartX, bedResizeStartY, bedResizeOrig = null;
+
+function setupCanvas() {
+  const outer = document.getElementById('canvasOuter');
+  const canvas = document.getElementById('canvas');
+
+  // Wheel = zoom
+  outer.addEventListener('wheel', e => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 1.1 : 0.9;
+    const rect = outer.getBoundingClientRect();
+    const cx = e.clientX - rect.left;
+    const cy = e.clientY - rect.top;
+    const newZoom = Math.min(3, Math.max(0.25, state.zoom * delta));
+    // zoom toward cursor
+    state.panX = cx - (cx - state.panX) * (newZoom / state.zoom);
+    state.panY = cy - (cy - state.panY) * (newZoom / state.zoom);
+    state.zoom = newZoom;
+    applyTransform();
+    document.getElementById('zoomDisplay').textContent = Math.round(state.zoom * 100) + '%';
+  }, { passive: false });
+
+  // Space = temp pan
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && !e.target.matches('input,textarea')) {
+      spaceDown = true;
+      canvas.style.cursor = 'grab';
+      e.preventDefault();
+    }
+    if (e.key === 'Escape') { closeAllModals(); cancelBedDraw(); }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && !e.target.matches('input,textarea')) {
+      if (state.selectedBedId !== null) deleteSelectedBed();
+    }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'Space') {
+      spaceDown = false;
+      canvas.style.cursor = state.tool === 'pan' ? 'grab' : state.tool === 'bed' ? 'crosshair' : 'default';
+    }
+  });
+
+  // Mouse down
+  outer.addEventListener('mousedown', e => {
+    if (e.button === 1) { e.preventDefault(); startPan(e); return; }
+    if (e.button !== 0) return;
+    if (spaceDown || state.tool === 'pan') { startPan(e); return; }
+  });
+
+  // Mouse move
+  window.addEventListener('mousemove', e => {
+    if (isPanning) {
+      state.panX = panStartPanX + (e.clientX - panStartX);
+      state.panY = panStartPanY + (e.clientY - panStartY);
+      applyTransform();
+    }
+    if (isDrawingBed && bedDrawStart) { updateBedDraw(e); }
+    if (isDraggingBed) { updateBedDrag(e); }
+    if (isResizingBed) { updateBedResize(e); }
+    // update coord display
+    const pos = screenToGrid(e.clientX, e.clientY);
+    document.getElementById('coord').textContent = `${String.fromCharCode(65 + Math.floor(pos.col))}${Math.floor(pos.row) + 1}`;
+  });
+
+  window.addEventListener('mouseup', e => {
+    if (isPanning) { isPanning = false; canvas.style.cursor = state.tool === 'pan' ? 'grab' : state.tool === 'bed' ? 'crosshair' : 'default'; saveState(); }
+    if (isDrawingBed && bedDrawStart) { finishBedDraw(e); }
+    if (isDraggingBed) { isDraggingBed = false; bedDragId = null; saveState(); render(); }
+    if (isResizingBed) { isResizingBed = false; bedResizeId = null; saveState(); render(); }
+  });
+
+  // Canvas drag-over/drop for palette plants
+  canvas.addEventListener('dragover', e => { e.preventDefault(); highlightDropCell(e); });
+  canvas.addEventListener('dragleave', e => { clearDropHighlight(); });
+  canvas.addEventListener('drop', e => { e.preventDefault(); clearDropHighlight(); handleDrop(e); });
+
+  // Click on canvas background = deselect
+  canvas.addEventListener('click', e => {
+    if (e.target === canvas) { state.selectedBedId = null; render(); }
+  });
+}
+
+function startPan(e) {
+  isPanning = true;
+  panStartX = e.clientX; panStartY = e.clientY;
+  panStartPanX = state.panX; panStartPanY = state.panY;
+  document.getElementById('canvas').style.cursor = 'grabbing';
+}
+
+function applyTransform() {
+  const canvas = document.getElementById('canvas');
+  canvas.style.transform = `translate(${state.panX}px,${state.panY}px) scale(${state.zoom})`;
+}
+
+function screenToGrid(sx, sy) {
+  const outer = document.getElementById('canvasOuter');
+  const rect = outer.getBoundingClientRect();
+  const cx = (sx - rect.left - state.panX) / state.zoom;
+  const cy = (sy - rect.top - state.panY) / state.zoom;
+  return { col: cx / CELL, row: cy / CELL, px: cx, py: cy };
+}
+
+/* ═══════════════════════════════════════════
+   RENDER — build DOM from state
+═══════════════════════════════════════════ */
+function render() {
+  const canvas = document.getElementById('canvas');
+  canvas.innerHTML = '';
+
+  const W = state.gridCols * CELL;
+  const H = state.gridRows * CELL;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+
+  // Compute companion highlights
+  const conflicts = new Set();
+  const goodNeighbors = new Set();
+  const occupiedNeighbors = new Set(); // cells adjacent to occupied (for suggest)
+
+  Object.values(state.placed).forEach(pp => {
+    const adj = getAdjacentKeys(pp.col, pp.row);
+    adj.forEach(k => {
+      const neighbor = state.placed[k];
+      if (!neighbor) {
+        goodNeighbors.add(k);
+      } else {
+        const p1 = PLANTS[pp.plantId], p2 = PLANTS[neighbor.plantId];
+        if (p1 && p2) {
+          if (p1.bad.includes(neighbor.plantId) || p2.bad.includes(pp.plantId)) {
+            const myKey = `${pp.col},${pp.row}`;
+            conflicts.add(myKey);
+            conflicts.add(k);
+          }
+        }
+      }
+    });
+  });
+
+  // GRID CELLS
+  for (let r = 0; r < state.gridRows; r++) {
+    for (let c = 0; c < state.gridCols; c++) {
+      const key = `${c},${r}`;
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell';
+      cell.style.left = (c * CELL) + 'px';
+      cell.style.top = (r * CELL) + 'px';
+      cell.dataset.col = c;
+      cell.dataset.row = r;
+      cell.dataset.key = key;
+
+      if (conflicts.has(key)) cell.classList.add('companion-warn');
+      else if (state.placed[key]) cell.classList.add('companion-good');
+      else if (goodNeighbors.has(key)) cell.classList.add('companion-suggest');
+
+      // allow drop
+      cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('drop-target'); });
+      cell.addEventListener('dragleave', () => cell.classList.remove('drop-target'));
+      cell.addEventListener('drop', e => { e.preventDefault(); cell.classList.remove('drop-target'); handleCellDrop(e, parseInt(cell.dataset.col), parseInt(cell.dataset.row)); });
+
+      canvas.appendChild(cell);
+
+      // PLACED PLANT
+      if (state.placed[key]) {
+        const pp = state.placed[key];
+        const plant = PLANTS[pp.plantId];
+        if (!plant) continue;
+
+        const chip = document.createElement('div');
+        chip.className = 'placed-chip' + (conflicts.has(key) ? ' conflicted' : '');
+        chip.style.left = (c * CELL + 2) + 'px';
+        chip.style.top = (r * CELL + 2) + 'px';
+        chip.draggable = true;
+        chip.innerHTML = `
+          ${plant.icon}
+          <div class="chip-tooltip">${plant.name}</div>
+          <button class="chip-remove" onclick="removePlant('${key}')">✕</button>
+        `;
+
+        chip.addEventListener('dragstart', e => {
+          draggingPlacedKey = key;
+          draggingPlantId = null;
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', 'placed:' + key);
+          setTimeout(() => chip.style.opacity = '0.4', 0);
+        });
+        chip.addEventListener('dragend', () => { chip.style.opacity = '1'; draggingPlacedKey = null; });
+        chip.addEventListener('click', e => {
+          if (e.shiftKey) { removePlant(key); return; }
+          showKB(pp.plantId);
+        });
+
+        canvas.appendChild(chip);
+      }
+    }
+  }
+
+  // RAISED BEDS
+  state.beds.forEach(bed => {
+    const el = document.createElement('div');
+    el.className = 'raised-bed' + (state.selectedBedId === bed.id ? ' selected' : '');
+    el.style.left = (bed.x * CELL) + 'px';
+    el.style.top = (bed.y * CELL) + 'px';
+    el.style.width = (bed.w * CELL) + 'px';
+    el.style.height = (bed.h * CELL) + 'px';
+    el.dataset.bedId = bed.id;
+
+    const label = document.createElement('div');
+    label.className = 'bed-label';
+    label.textContent = bed.name || 'Raised Bed';
+    label.ondblclick = e => { e.stopPropagation(); openBedModal(bed.id); };
+    el.appendChild(label);
+
+    // resize handles
+    ['nw','ne','sw','se'].forEach(corner => {
+      const h = document.createElement('div');
+      h.className = `bed-handle ${corner}`;
+      h.addEventListener('mousedown', e => { e.stopPropagation(); e.preventDefault(); startBedResize(e, bed.id, corner); });
+      el.appendChild(h);
+    });
+
+    // drag to move
+    el.addEventListener('mousedown', e => {
+      if (e.target.classList.contains('bed-handle') || e.target.classList.contains('bed-label')) return;
+      if (e.button !== 0) return;
+      if (spaceDown || state.tool === 'pan') return;
+      e.stopPropagation();
+      state.selectedBedId = bed.id;
+      render();
+      startBedDrag(e, bed.id);
+    });
+
+    el.addEventListener('click', e => { e.stopPropagation(); state.selectedBedId = bed.id; render(); });
+    el.addEventListener('dblclick', e => { e.stopPropagation(); openBedModal(bed.id); });
+
+    canvas.appendChild(el);
+  });
+
+  // Drawing rect
+  if (isDrawingBed && bedDrawRect) {
+    const dr = document.createElement('div');
+    dr.className = 'draw-rect';
+    dr.id = 'draw-rect';
+    dr.style.left = bedDrawRect.x + 'px';
+    dr.style.top = bedDrawRect.y + 'px';
+    dr.style.width = bedDrawRect.w + 'px';
+    dr.style.height = bedDrawRect.h + 'px';
+    canvas.appendChild(dr);
+  }
+
+  updateTips();
+  updatePlantCount();
+  document.getElementById('gridSizeDisplay').textContent = `${state.gridCols}×${state.gridRows}`;
+}
+
+/* ═══════════════════════════════════════════
+   DRAG & DROP
+═══════════════════════════════════════════ */
+function onPaletteDragStart(e, plantId) {
+  draggingPlantId = plantId;
+  draggingPlacedKey = null;
+  e.dataTransfer.effectAllowed = 'copy';
+  e.dataTransfer.setData('text/plain', 'palette:' + plantId);
+}
+
+function handleDrop(e) {
+  const pos = screenToGrid(e.clientX, e.clientY);
+  const col = Math.floor(pos.col), row = Math.floor(pos.row);
+  if (col < 0 || col >= state.gridCols || row < 0 || row >= state.gridRows) return;
+  handleCellDrop(e, col, row);
+}
+
+function handleCellDrop(e, col, row) {
+  const data = e.dataTransfer.getData('text/plain');
+  const key = `${col},${row}`;
+
+  if (data.startsWith('palette:')) {
+    const plantId = data.split(':')[1];
+    if (!PLANTS[plantId]) return;
+    if (state.placed[key]) return; // occupied
+    state.placed[key] = { plantId, col, row };
+    saveState(); render();
+    showToast(`${PLANTS[plantId].icon} ${PLANTS[plantId].name} placed`);
+  } else if (data.startsWith('placed:')) {
+    const fromKey = data.split(':')[1];
+    if (fromKey === key) return;
+    const pp = state.placed[fromKey];
+    if (!pp) return;
+    if (state.placed[key]) return; // occupied
+    delete state.placed[fromKey];
+    state.placed[key] = { plantId: pp.plantId, col, row };
+    saveState(); render();
+  }
+  draggingPlantId = null; draggingPlacedKey = null;
+}
+
+function highlightDropCell(e) { /* handled per-cell */ }
+function clearDropHighlight() {
+  document.querySelectorAll('.grid-cell.drop-target').forEach(c => c.classList.remove('drop-target'));
+}
+
+/* ═══════════════════════════════════════════
+   PLANT OPERATIONS
+═══════════════════════════════════════════ */
+function removePlant(key) {
+  const pp = state.placed[key];
+  if (!pp) return;
+  delete state.placed[key];
+  saveState(); render();
+  showToast('Plant removed');
+}
+
+function getAdjacentKeys(col, row) {
+  return [
+    `${col-1},${row}`, `${col+1},${row}`,
+    `${col},${row-1}`, `${col},${row+1}`,
+  ];
+}
+
+/* ═══════════════════════════════════════════
+   GRID SIZE — preserve plant positions
+═══════════════════════════════════════════ */
+function changeGrid(delta) {
+  const newCols = Math.max(4, Math.min(30, state.gridCols + delta));
+  const newRows = Math.max(4, Math.min(30, state.gridRows + delta));
+  state.gridCols = newCols;
+  state.gridRows = newRows;
+  // Remove plants outside new bounds
+  Object.keys(state.placed).forEach(key => {
+    const [c, r] = key.split(',').map(Number);
+    if (c >= newCols || r >= newRows) delete state.placed[key];
+  });
+  saveState(); render();
+  showToast(`Grid: ${state.gridCols}×${state.gridRows}`);
+}
+
+/* ═══════════════════════════════════════════
+   ZOOM / PAN CONTROLS
+═══════════════════════════════════════════ */
+function adjustZoom(delta) {
+  const outer = document.getElementById('canvasOuter');
+  const rect = outer.getBoundingClientRect();
+  const cx = rect.width / 2, cy = rect.height / 2;
+  const newZoom = Math.min(3, Math.max(0.25, state.zoom + delta));
+  state.panX = cx - (cx - state.panX) * (newZoom / state.zoom);
+  state.panY = cy - (cy - state.panY) * (newZoom / state.zoom);
+  state.zoom = newZoom;
+  applyTransform();
+  document.getElementById('zoomDisplay').textContent = Math.round(state.zoom * 100) + '%';
+}
+
+function resetView() {
+  const outer = document.getElementById('canvasOuter');
+  const rect = outer.getBoundingClientRect();
+  state.zoom = 1;
+  state.panX = (rect.width - state.gridCols * CELL) / 2;
+  state.panY = (rect.height - state.gridRows * CELL) / 2;
+  applyTransform();
+  document.getElementById('zoomDisplay').textContent = '100%';
+}
+
+/* ═══════════════════════════════════════════
+   TOOLS
+═══════════════════════════════════════════ */
+function setTool(tool) {
+  state.tool = tool;
+  ['select','pan','bed'].forEach(t => {
+    document.getElementById('tool-' + t)?.classList.toggle('active', t === tool);
+  });
+  const canvas = document.getElementById('canvas');
+  canvas.className = 'tool-' + tool;
+  if (tool !== 'bed') cancelBedDraw();
+}
+
+/* ═══════════════════════════════════════════
+   RAISED BED DRAWING
+═══════════════════════════════════════════ */
+document.getElementById('canvasOuter').addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  if (spaceDown || state.tool === 'pan') return;
+  if (state.tool !== 'bed') return;
+  const pos = screenToGrid(e.clientX, e.clientY);
+  isDrawingBed = true;
+  bedDrawStart = { col: pos.col, row: pos.row, px: pos.px, py: pos.py };
+  bedDrawRect = { x: pos.px, y: pos.py, w: 0, h: 0 };
+  e.stopPropagation();
+});
+
+function updateBedDraw(e) {
+  if (!bedDrawStart) return;
+  const pos = screenToGrid(e.clientX, e.clientY);
+  const x = Math.min(pos.px, bedDrawStart.px);
+  const y = Math.min(pos.py, bedDrawStart.py);
+  const w = Math.abs(pos.px - bedDrawStart.px);
+  const h = Math.abs(pos.py - bedDrawStart.py);
+  bedDrawRect = { x, y, w, h };
+  // Update draw-rect element live
+  let dr = document.getElementById('draw-rect');
+  if (!dr) {
+    dr = document.createElement('div');
+    dr.className = 'draw-rect';
+    dr.id = 'draw-rect';
+    document.getElementById('canvas').appendChild(dr);
+  }
+  dr.style.left = x + 'px'; dr.style.top = y + 'px';
+  dr.style.width = w + 'px'; dr.style.height = h + 'px';
+}
+
+function finishBedDraw(e) {
+  isDrawingBed = false;
+  if (!bedDrawRect || bedDrawRect.w < CELL * 0.5 || bedDrawRect.h < CELL * 0.5) {
+    cancelBedDraw(); return;
+  }
+  // snap to grid
+  const x = Math.round(bedDrawRect.x / CELL);
+  const y = Math.round(bedDrawRect.y / CELL);
+  const w = Math.max(1, Math.round(bedDrawRect.w / CELL));
+  const h = Math.max(1, Math.round(bedDrawRect.h / CELL));
+  const bed = { id: state.nextBedId++, x, y, w, h, name: 'Bed ' + state.beds.length, notes: '' };
+  state.beds.push(bed);
+  state.selectedBedId = bed.id;
+  bedDrawStart = null; bedDrawRect = null;
+  saveState(); render();
+  openBedModal(bed.id);
+}
+
+function cancelBedDraw() {
+  isDrawingBed = false; bedDrawStart = null; bedDrawRect = null;
+  const dr = document.getElementById('draw-rect');
+  if (dr) dr.remove();
+}
+
+/* ═══════════════════════════════════════════
+   BED DRAG & RESIZE
+═══════════════════════════════════════════ */
+function startBedDrag(e, id) {
+  isDraggingBed = true; bedDragId = id;
+  bedDragStartX = e.clientX; bedDragStartY = e.clientY;
+  const bed = state.beds.find(b => b.id === id);
+  bedDragOrigX = bed.x; bedDragOrigY = bed.y;
+}
+
+function updateBedDrag(e) {
+  const bed = state.beds.find(b => b.id === bedDragId);
+  if (!bed) return;
+  const dx = (e.clientX - bedDragStartX) / state.zoom / CELL;
+  const dy = (e.clientY - bedDragStartY) / state.zoom / CELL;
+  bed.x = Math.round(bedDragOrigX + dx);
+  bed.y = Math.round(bedDragOrigY + dy);
+  // Update DOM directly for smoothness
+  const el = document.querySelector(`[data-bed-id="${bedDragId}"]`);
+  if (el) { el.style.left = (bed.x * CELL) + 'px'; el.style.top = (bed.y * CELL) + 'px'; }
+}
+
+function startBedResize(e, id, corner) {
+  isResizingBed = true; bedResizeId = id; bedResizeCorner = corner;
+  bedResizeStartX = e.clientX; bedResizeStartY = e.clientY;
+  const bed = state.beds.find(b => b.id === id);
+  bedResizeOrig = { x: bed.x, y: bed.y, w: bed.w, h: bed.h };
+  state.selectedBedId = id;
+}
+
+function updateBedResize(e) {
+  const bed = state.beds.find(b => b.id === bedResizeId);
+  if (!bed || !bedResizeOrig) return;
+  const dx = Math.round((e.clientX - bedResizeStartX) / state.zoom / CELL);
+  const dy = Math.round((e.clientY - bedResizeStartY) / state.zoom / CELL);
+  const o = bedResizeOrig;
+  const corner = bedResizeCorner;
+  if (corner.includes('e')) bed.w = Math.max(1, o.w + dx);
+  if (corner.includes('s')) bed.h = Math.max(1, o.h + dy);
+  if (corner.includes('w')) { bed.x = o.x + dx; bed.w = Math.max(1, o.w - dx); }
+  if (corner.includes('n')) { bed.y = o.y + dy; bed.h = Math.max(1, o.h - dy); }
+  const el = document.querySelector(`[data-bed-id="${bedResizeId}"]`);
+  if (el) {
+    el.style.left = (bed.x * CELL) + 'px'; el.style.top = (bed.y * CELL) + 'px';
+    el.style.width = (bed.w * CELL) + 'px'; el.style.height = (bed.h * CELL) + 'px';
+  }
+}
+
+/* ═══════════════════════════════════════════
+   BED MODAL
+═══════════════════════════════════════════ */
+function openBedModal(id) {
+  const bed = state.beds.find(b => b.id === id);
+  if (!bed) return;
+  state.selectedBedId = id;
+  document.getElementById('bedNameInput').value = bed.name || '';
+  document.getElementById('bedNotesInput').value = bed.notes || '';
+  openModal('bedModal');
+}
+
+function saveBed() {
+  const bed = state.beds.find(b => b.id === state.selectedBedId);
+  if (!bed) return;
+  bed.name = document.getElementById('bedNameInput').value || 'Raised Bed';
+  bed.notes = document.getElementById('bedNotesInput').value;
+  closeModal('bedModal');
+  saveState(); render();
+  showToast('Bed saved');
+}
+
+function deleteSelectedBed() {
+  if (state.selectedBedId === null) return;
+  state.beds = state.beds.filter(b => b.id !== state.selectedBedId);
+  state.selectedBedId = null;
+  closeModal('bedModal');
+  saveState(); render();
+  showToast('Bed deleted');
+}
+
+/* ═══════════════════════════════════════════
+   TIPS
+═══════════════════════════════════════════ */
+function updateTips() {
+  const tb = document.getElementById('tips-body');
+  const placed = Object.values(state.placed);
+
+  if (!placed.length) {
+    tb.innerHTML = `
+      <div class="tip-row">⠿ Drag plants from the sidebar to the grid</div>
+      <div class="tip-row">⠿ Use "Draw Bed" tool to draw raised bed outlines</div>
+      <div class="tip-row">⠿ Scroll to zoom, Space+drag or Pan tool to move</div>
+      <div class="tip-row">⠿ Click a plant in the sidebar to see its full guide</div>
+    `;
+    return;
+  }
+
+  const tips = [];
+  const seen = new Set();
+
+  placed.forEach(pp => {
+    const adj = getAdjacentKeys(pp.col, pp.row);
+    adj.forEach(k => {
+      const nb = state.placed[k];
+      if (!nb) return;
+      const pairKey = [pp.plantId, nb.plantId].sort().join('|');
+      if (seen.has(pairKey)) return;
+      seen.add(pairKey);
+      const p1 = PLANTS[pp.plantId], p2 = PLANTS[nb.plantId];
+      if (!p1 || !p2) return;
+      if (p1.bad.includes(nb.plantId) || p2.bad.includes(pp.plantId)) {
+        tips.push({ cls:'twarn', txt:`⚠ Conflict: ${p1.name} and ${p2.name} shouldn't be adjacent` });
+      } else if (p1.good.includes(nb.plantId)) {
+        tips.push({ cls:'tgood', txt:`✓ Great pair: ${p1.name} + ${p2.name}` });
+      }
+    });
+  });
+
+  if (!tips.some(t => t.cls === 'twarn')) tips.unshift({ cls:'tgood', txt:'✓ No conflicts detected — layout looks good!' });
+  tips.push({ cls:'', txt:'💧 Group plants by water needs when possible' });
+  tips.push({ cls:'', txt:'☀ Place tall plants (corn, sunflower) on the north side' });
+
+  tb.innerHTML = tips.slice(0,6).map(t => `<div class="tip-row ${t.cls}">${t.txt}</div>`).join('');
+}
+
+function updatePlantCount() {
+  const n = Object.keys(state.placed).length;
+  document.getElementById('plantCount').textContent = n ? `${n} plant${n !== 1 ? 's' : ''} placed` : '';
+}
+
+function toggleTips() {
+  document.getElementById('tips-panel').classList.toggle('minimized');
+}
+
+/* ═══════════════════════════════════════════
+   TIMELINE MODAL
+═══════════════════════════════════════════ */
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function showTimeline() {
+  const placed = Object.values(state.placed);
+  if (!placed.length) { showToast('Place some plants first'); return; }
+  const unique = [...new Set(placed.map(p => p.plantId))];
+  const content = document.getElementById('timelineContent');
+
+  const legend = `<div style="display:flex;gap:14px;margin-bottom:18px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-2)"><div style="width:11px;height:11px;border-radius:2px;background:var(--purple)"></div>Start Indoors</div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-2)"><div style="width:11px;height:11px;border-radius:2px;background:var(--green);opacity:.8"></div>Sow/Transplant Outdoors</div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-2)"><div style="width:11px;height:11px;border-radius:2px;background:var(--amber)"></div>Harvest Window</div>
+  </div>`;
+
+  const sections = unique.map(id => {
+    const p = PLANTS[id];
+    if (!p) return '';
+    const bars = MONTHS.map((m, i) => {
+      let cls = '';
+      if (p.plantingMonths.includes(i)) {
+        cls = (p.startIndoors > 0 && i < 4) ? 'ind' : 'out';
+      } else if (p.harvestStart && i >= p.harvestStart && i <= (p.harvestEnd || p.harvestStart)) {
+        cls = 'hvst';
+      }
+      return `<div class="tl-bar ${cls}"></div>`;
+    }).join('');
+
+    const goodChips = p.good.map(gid => `<span class="chip cgood">${PLANTS[gid]?.name || gid}</span>`).join('');
+    const badChips = p.bad.map(bid => `<span class="chip cbad">${PLANTS[bid]?.name || bid}</span>`).join('');
+
+    return `<div class="tl-section">
+      <div class="tl-hd">
+        <div class="tl-name">
+          <div class="tl-icon">${p.icon}</div>
+          <div><div>${p.name}</div><div class="tl-sub">${p.sun} · ${p.spacing}</div></div>
+        </div>
+        <button class="gbtn" onclick="showKB('${id}')">Full Guide →</button>
+      </div>
+      <div class="tl-body">
+        <div class="tl-months">${MONTHS.map(m=>`<div class="tl-mlbl">${m[0]}</div>`).join('')}</div>
+        <div class="tl-bars">${bars}</div>
+        <div class="detail-grid">
+          <div class="dbadge"><div class="dlbl">Sun</div><div class="dval">${p.sun}</div></div>
+          <div class="dbadge"><div class="dlbl">Water</div><div class="dval">${p.water}</div></div>
+          <div class="dbadge"><div class="dlbl">Spacing</div><div class="dval">${p.spacing}</div></div>
+          <div class="dbadge"><div class="dlbl">Soil</div><div class="dval">${p.soil}</div></div>
+        </div>
+        ${goodChips ? `<div style="margin-top:10px"><div class="dlbl" style="font-size:9.5px;margin-bottom:4px">GOOD COMPANIONS</div><div class="chips">${goodChips}</div></div>` : ''}
+        ${badChips ? `<div style="margin-top:8px"><div class="dlbl" style="font-size:9.5px;margin-bottom:4px">KEEP AWAY FROM</div><div class="chips">${badChips}</div></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  content.innerHTML = legend + sections;
+  openModal('timelineModal');
+}
+
+/* ═══════════════════════════════════════════
+   KB MODAL
+═══════════════════════════════════════════ */
+function showKB(plantId) {
+  const p = PLANTS[plantId];
+  if (!p) return;
+  document.getElementById('kbTitle').innerHTML = `${p.icon} ${p.name}`;
+
+  const culs = (p.cultivars || []).map(c => `
+    <div class="culcard">
+      <div class="culname">${c.name}</div>
+      ${c.dtm ? `<div class="culdtm">${c.dtm} DTM</div>` : ''}
+      <div class="culnote">${c.notes}</div>
+    </div>`).join('');
+
+  document.getElementById('kbContent').innerHTML = `
+    <div class="detail-grid" style="margin-bottom:14px">
+      <div class="dbadge"><div class="dlbl">Sun</div><div class="dval">${p.sun}</div></div>
+      <div class="dbadge"><div class="dlbl">Water</div><div class="dval">${p.water}</div></div>
+      <div class="dbadge"><div class="dlbl">Spacing</div><div class="dval">${p.spacing}</div></div>
+      <div class="dbadge"><div class="dlbl">Soil</div><div class="dval">${p.soil}</div></div>
+    </div>
+    ${culs ? `<div class="kb-sec"><h3>🌱 Varieties for West Michigan</h3><div class="culgrid">${culs}</div></div>` : ''}
+    <div class="kb-sec"><h3>📅 Planting</h3><p>${p.planting}</p>${p.startIndoors > 0 ? `<div class="info-hl">Start indoors ${p.startIndoors} weeks before last frost (≈April 1 for May 15 transplant)</div>` : ''}</div>
+    <div class="kb-sec"><h3>🫧 Care</h3><p>${p.care}</p></div>
+    <div class="kb-sec"><h3>🐛 Pests & Problems</h3><p>${p.pests}</p></div>
+    <div class="kb-sec"><h3>🌾 Harvest</h3><p>${p.harvest}</p></div>
+  `;
+  openModal('kbModal');
+}
+
+/* ═══════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════ */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeAllModals() { document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); }
+
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+/* ═══════════════════════════════════════════
+   SAVE / LOAD
+═══════════════════════════════════════════ */
+function saveState() {
+  try {
+    localStorage.setItem('wm-garden-v3', JSON.stringify({
+      gridCols: state.gridCols,
+      gridRows: state.gridRows,
+      placed: state.placed,
+      beds: state.beds,
+      nextBedId: state.nextBedId,
+      panX: state.panX,
+      panY: state.panY,
+      zoom: state.zoom,
+    }));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('wm-garden-v3');
+    if (!raw) { resetView(); return; }
+    const s = JSON.parse(raw);
+    if (s.gridCols) state.gridCols = s.gridCols;
+    if (s.gridRows) state.gridRows = s.gridRows;
+    if (s.placed) state.placed = s.placed;
+    if (s.beds) state.beds = s.beds;
+    if (s.nextBedId) state.nextBedId = s.nextBedId;
+    if (s.panX !== undefined) state.panX = s.panX;
+    if (s.panY !== undefined) state.panY = s.panY;
+    if (s.zoom) state.zoom = s.zoom;
+    applyTransform();
+    document.getElementById('zoomDisplay').textContent = Math.round(state.zoom * 100) + '%';
+  } catch(e) { resetView(); }
+}
+
+function exportPlan() {
+  const data = { gridCols: state.gridCols, gridRows: state.gridRows, placed: state.placed, beds: state.beds, nextBedId: state.nextBedId };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'garden-plan.json';
+  a.click();
+  showToast('Plan exported!');
+}
+
+function importPlan(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (d.gridCols) state.gridCols = d.gridCols;
+      if (d.gridRows) state.gridRows = d.gridRows;
+      if (d.placed) state.placed = d.placed;
+      if (d.beds) state.beds = d.beds;
+      if (d.nextBedId) state.nextBedId = d.nextBedId;
+      saveState(); render();
+      showToast('Plan imported!');
+    } catch(err) { showToast('Invalid file'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function clearAll() {
+  if (!Object.keys(state.placed).length && !state.beds.length) return;
+  if (!confirm('Clear all plants and beds?')) return;
+  state.placed = {}; state.beds = []; state.selectedBedId = null;
+  saveState(); render();
+  showToast('Garden cleared');
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+let _tt;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(_tt);
+  _tt = setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
